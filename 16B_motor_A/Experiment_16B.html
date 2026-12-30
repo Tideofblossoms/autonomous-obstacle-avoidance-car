@@ -1,0 +1,48 @@
+<!doctype html><meta charset="utf-8"><title>16B · Motor A</title>
+<style>body{max-width:920px;margin:6vh auto;padding:16px;font:17px/1.55 system-ui;color:#19354b;background:#f1f6fa}table{width:100%;border-collapse:collapse;background:white}td,th{text-align:left;padding:12px;border-bottom:1px solid #dae4ec}th,button{background:#146859;color:white}button,select,input{font:inherit;padding:7px;border:1px solid #abc;border-radius:6px}button{cursor:pointer}input{width:95%}</style>
+<h1>16B · Single motor PWM test</h1><p><strong>Completed.</strong> All planned checks passed after the 40% retest. The initial failed start is retained below. <a href="Motor_A_stops.png">Timed and manual stops</a></p>
+<p>Feather ESP32 V2 · TB6612FNG channel A · 1 kHz · 115200 baud</p>
+<p>Disconnect the battery holder for the USB check. Send ? and look for DISARMED. This checks serial communication only.</p>
+<p>For powered trials, verify wiring and supply first. Secure the motor with its shaft free. Wait 2 s, send A, then send one digit within 10 s. Send 0 to stop output early. If the shaft stalls, cut motor power immediately.</p>
+<table><thead><tr><th>Trial</th><th>Command</th><th>Expected</th><th>Result</th><th>Observation</th></tr></thead><tbody id="rows"></tbody></table>
+<p><button id="save">Download results (.txt)</button></p>
+<script>
+const trials=[['USB status','Startup or ?','DISARMED'],['Auto-disarm','A, then wait','ARMED → DISARMED'],['Start while disarmed','1 without A','DISARMED, no RUN'],['Cancel arming','A → 0','Manual stop → DISARMED'],['40% initial','A → 1','Start and stop'],['40% retest','A → 1','Motor starts'],['Retest cutoff','Same trial','Timer stop at 2 s'],['60%','A → 2','Timer stop'],['80%','A → 3','Timer stop'],['Manual stop','A → 1 → 0','Early stop']];
+for(const row of trials)document.querySelector('#rows').insertRow().innerHTML=row.map(x=>'<td>'+x+'</td>').join('')+'<td><select><option>Pending</option><option>Pass</option><option>Fail</option></select></td><td><input placeholder="Notes"></td>';
+document.querySelector('#save').onclick=()=>{let a=document.createElement('a');a.download='Experiment_16B.txt';a.href=URL.createObjectURL(new Blob(['16B | Motor A\nTrial | Command | Expected | Result | Observation\n'+trials.map((r,i)=>[...r,document.querySelectorAll('select')[i].value,document.querySelectorAll('input')[i].value].join(' | ')).join('\n')],{type:'text/plain;charset=utf-8'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+document.querySelector('select').value='Pass';
+document.querySelector('input').value='COM5, 115200 baud. DISARMED, STBY LOW reported.';
+document.querySelectorAll('select')[1].value='Pass';
+document.querySelectorAll('input')[1].value='ARMED to DISARMED. No RUN. Manual timing was approximately 10 s, matching the 10 s setting.';
+document.querySelectorAll('select')[2].value='Pass';
+document.querySelectorAll('input')[2].value='DISARMED, STBY LOW. No RUN shown after the unarmed start test.';
+document.querySelectorAll('select')[3].value='Pass';
+document.querySelectorAll('input')[3].value='ARMED → STOP (manual) → DISARMED, STBY LOW. No RUN message.';
+document.querySelectorAll('select')[4].value='Fail';
+document.querySelectorAll('input')[4].value='No sound or rotation. Driver reseated after continuity check.';
+document.querySelectorAll('select')[5].value='Pass';
+document.querySelectorAll('input')[5].value='Smooth rotation at 40% PWM with the original four AA cells.';
+document.querySelectorAll('select')[6].value='Pass';
+document.querySelectorAll('input')[6].value='Motor stopped automatically after about 2 s (operator observation).';
+document.querySelectorAll('select')[7].value='Pass';
+document.querySelectorAll('input')[7].value='Smooth, slightly faster than 40% by sight and sound. Automatic stop after about 2 s.';
+document.querySelectorAll('select')[8].value='Pass';
+document.querySelectorAll('input')[8].value='Faster and louder than at 60%, still smooth. Stopped automatically after about 2 s.';
+document.querySelectorAll('select')[9].value='Pass';
+document.querySelectorAll('input')[9].value='40% PWM. Operator observed an early stop. Serial log showed STOP | manual, then DISARMED.';
+</script>
+<p>After reseating, ground continuity was restored. At idle, VM was about 6.48 V and VCC about 3.3 V. Loaded supply voltage remains unknown.</p>
+<p><a href="USB_cancel.png">Cancel arming</a> · The controller returned to standby before a run began.</p>
+<p><a href="USB_start_blocked.png">Start while disarmed</a> · The serial response shows DISARMED and STBY LOW.</p>
+<p><a href="USB_disarm.png">Auto-disarm screenshot</a> · The operator timed the interval at approximately 10 s.</p>
+<p>USB status passed. <a href="USB_status.png">Serial Monitor screenshot</a>. The sketch prints the same line at startup and on request.</p>
+
+
+
+
+
+
+
+
+
+

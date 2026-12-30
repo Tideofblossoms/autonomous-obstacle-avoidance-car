@@ -1,0 +1,76 @@
+Experiment 14 | Calibration check | Bench test 02
+Distances in cm. Corrected thresholds: stop <=20, hold (20,22), go >=22.
+
+Target,Raw_mean,Corrected_mean,Raw_MAE,Corrected_MAE,Stop,Hold,Go
+19,20.84,19.14,1.84,0.14,10,0,0
+21,23.43,21.55,2.43,0.55,0,10,0
+23,25.85,23.80,2.85,0.80,0,0,10
+
+Target,Trial,Raw_cm,Corrected_cm
+19,1,20.7,19.01
+19,2,20.8,19.10
+19,3,21.0,19.29
+19,4,20.8,19.10
+19,5,20.8,19.10
+19,6,20.8,19.10
+19,7,20.9,19.19
+19,8,20.8,19.10
+19,9,21.1,19.38
+19,10,20.7,19.01
+21,1,23.5,21.61
+21,2,23.7,21.80
+21,3,23.7,21.80
+21,4,23.3,21.43
+21,5,23.1,21.24
+21,6,23.2,21.34
+21,7,23.8,21.89
+21,8,23.3,21.43
+21,9,23.4,21.52
+21,10,23.3,21.43
+23,1,26.2,24.13
+23,2,26.4,24.31
+23,3,26.1,24.04
+23,4,25.7,23.66
+23,5,25.3,23.29
+23,6,25.3,23.29
+23,7,25.7,23.66
+23,8,25.9,23.85
+23,9,26.0,23.94
+23,10,25.9,23.85
+
+Notes: Targets assigned in planned screenshot order (19, 21, 23 cm). Last 10 consecutive lines per screenshot. Stationary test only.
+
+Original entries
+19 cm
+Raw: 20.7 cm | Corrected: 19.01 cm
+Raw: 20.8 cm | Corrected: 19.10 cm
+Raw: 21.0 cm | Corrected: 19.29 cm
+Raw: 20.8 cm | Corrected: 19.10 cm
+Raw: 20.8 cm | Corrected: 19.10 cm
+Raw: 20.8 cm | Corrected: 19.10 cm
+Raw: 20.9 cm | Corrected: 19.19 cm
+Raw: 20.8 cm | Corrected: 19.10 cm
+Raw: 21.1 cm | Corrected: 19.38 cm
+Raw: 20.7 cm | Corrected: 19.01 cm
+21 cm
+Raw: 23.5 cm | Corrected: 21.61 cm
+Raw: 23.7 cm | Corrected: 21.80 cm
+Raw: 23.7 cm | Corrected: 21.80 cm
+Raw: 23.3 cm | Corrected: 21.43 cm
+Raw: 23.1 cm | Corrected: 21.24 cm
+Raw: 23.2 cm | Corrected: 21.34 cm
+Raw: 23.8 cm | Corrected: 21.89 cm
+Raw: 23.3 cm | Corrected: 21.43 cm
+Raw: 23.4 cm | Corrected: 21.52 cm
+Raw: 23.3 cm | Corrected: 21.43 cm
+23 cm
+Raw: 26.2 cm | Corrected: 24.13 cm
+Raw: 26.4 cm | Corrected: 24.31 cm
+Raw: 26.1 cm | Corrected: 24.04 cm
+Raw: 25.7 cm | Corrected: 23.66 cm
+Raw: 25.3 cm | Corrected: 23.29 cm
+Raw: 25.3 cm | Corrected: 23.29 cm
+Raw: 25.7 cm | Corrected: 23.66 cm
+Raw: 25.9 cm | Corrected: 23.85 cm
+Raw: 26.0 cm | Corrected: 23.94 cm
+Raw: 25.9 cm | Corrected: 23.85 cm

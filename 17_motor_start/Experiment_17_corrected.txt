@@ -1,0 +1,13 @@
+17 | Motor A | 1 kHz | 350 ms | Unloaded startup
+Lowest tested duty with 3/3 starts: 20%
+Duty | Trial 1 | Trial 2 | Trial 3 | Starts | Observation
+40% | Yes | Yes | Yes | 3/3 | Rotation
+35% | Yes | Yes | Yes | 3/3 | Rotation
+30% | Yes | Yes | Yes | 3/3 | Rotation
+25% | Yes | Yes | Yes | 3/3 | Rotation
+20% | Yes | Yes | Yes | 3/3 | Rotation
+15% | - | - | - | No start | Brief sound, no rotation
+10% | - | - | - | No start | Brief sound, no rotation
+5% | - | - | - | No start | Brief sound, no rotation
+
+The original export marked every trial Yes. The operator clarified that at 15% and below the motor made a brief sound without rotating. Dashes indicate unconfirmed individual trials. The transition was observed between the 15% and 20% test points. Battery voltage for this session was not recorded.

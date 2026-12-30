@@ -1,0 +1,26 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>17 · Motor A startup</title>
+<style>body{font:16px/1.5 system-ui;max-width:990px;margin:4vh auto;padding:15px;color:#173249;background:#f4f7fb}b,small{color:#007667}table{width:100%;background:white;border-collapse:collapse}td,th{text-align:left;padding:10px;border-bottom:1px solid #dae4ed}th,button{background:#135563;color:white}select,input,button{font:inherit;border:1px solid #bacad6;border-radius:6px;padding:7px}button{cursor:pointer}output{display:block;background:#daf3ee;padding:16px;margin:15px 0;font-weight:bold}</style>
+<small>EXPERIMENT 17 · UNLOADED MOTOR A</small><h1>Starting from rest</h1><p><b>Completed run · 20% was the lowest tested duty with 3/3 starts.</b> <a href="Experiment_17_corrected.txt">Corrected results</a> · <a href="Experiment_17_original.txt">Original export</a></p><h2>New trial sheet</h2>
+<p>1 kHz PWM · 350 ms pulse · 115200 baud · New Line. Send A, then the duty number on a separate line within 10 s. Wait at least 5 s and allow the shaft to stop completely between pulses.</p>
+<p>Start at 40%. Count clear, sustained rotation during the pulse as Yes. A twitch or hum alone counts as No. Move down only after three starts. Stop on the first No or uncertain observation. Never turn the shaft by hand.</p>
+<label>Battery and idle voltage <input id="pack" placeholder="Record for this session"></label>
+<output id="result"></output>
+<div style="overflow:auto"><table><thead><tr><th>Duty</th><th>Trial 1</th><th>Trial 2</th><th>Trial 3</th><th>Starts</th><th>Notes</th></tr></thead><tbody></tbody></table></div>
+<p><button>Download results (.txt)</button> Save before closing.</p>
+<script>
+const rows=[],opts='<td><select><option>—</option><option>Yes</option><option>No</option><option>Unsure</option></select></td>';
+for(let p=40;p>=5;p-=5){const r=document.querySelector('tbody').insertRow();r.innerHTML='<td><b>'+p+'%</b></td>'+opts.repeat(3)+'<td></td><td><input placeholder="Observation"></td>';rows.push(r)}
+function update(){
+ let best='',next='',report=[];
+ for(const r of rows){
+ const v=[...r.querySelectorAll('select')].map(e=>e.value),p=r.cells[0].innerText,n=v.filter(x=>x==='Yes').length;
+ r.cells[4].textContent=n+'/'+v.filter(x=>x!=='—').length;
+ if(!next){if(v.includes('No')||v.includes('Unsure'))next='Stop at '+p+' and review.';else if(n===3)best=p;else next='Next trial at '+p;}
+ report.push([p,...v,r.cells[4].textContent,r.querySelector('input').value].join(' | '))}
+ document.querySelector('output').textContent='Lowest tested duty with 3/3 starts: '+(best||'pending')+'. '+(next||'All levels passed.');
+ return report}
+document.onchange=update;update();
+document.querySelector('button').onclick=()=>{const lines=update(),a=document.createElement('a');a.download='Experiment_17.txt';a.href=URL.createObjectURL(new Blob([['17 | Motor A | 1 kHz | 350 ms',document.querySelector('#pack').value,document.querySelector('output').textContent,'Duty | Trial 1 | Trial 2 | Trial 3 | Starts | Notes',...lines].join('\n')],{type:'text/plain;charset=utf-8'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+</script></html>
+

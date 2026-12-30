@@ -1,0 +1,12 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>16B · Additional USB checks</title>
+<style>body{background:#f2f6fa;color:#163047;font:17px/1.5 system-ui;max-width:960px;margin:6vh auto;padding:16px}table{border-collapse:collapse;background:white;width:100%}td,th{padding:14px;text-align:left;border-bottom:1px solid #d7e3ea}th,button{background:#10665d;color:white}code{font:bold 21px monospace}select,button,textarea{padding:8px;border:1px solid #abc;font:inherit;border-radius:6px}textarea{width:95%}button{cursor:pointer}small{color:#15695e;font-weight:bold}</style>
+<small>EXPERIMENT 16B &nbsp; / &nbsp; USB ONLY</small><h1>Serial command checks</h1>
+<p>Keep motor power disconnected. Use 115200 baud. Start each trial in DISARMED and wait at least 3 seconds. Send each sequence as a single message. No RUN message should appear.</p>
+<table><thead><tr><th>Test</th><th>Send</th><th>Expected response</th><th>Result</th><th>Observation</th></tr></thead><tbody></tbody></table>
+<p><button>Download results (.txt)</button> &nbsp; Save before closing this page.</p>
+<script>
+const tests=[['Restart delay','A0A','ARMED → STOP | manual → DISARMED → Wait 2 s, then send A'],['Status query','A?0','ARMED twice → STOP | manual → DISARMED'],['Invalid command','AX1','ARMED → DISARMED twice. X cancels arming and 1 is rejected.']];
+for(const [name,cmd,expected] of tests)document.querySelector('tbody').insertRow().innerHTML='<td>'+name+'</td><td><code>'+cmd+'</code></td><td>'+expected+'</td><td><select><option>Pending</option><option>Pass</option><option>Fail</option></select></td><td><textarea aria-label="'+name+' notes"></textarea></td>';
+document.querySelector('button').onclick=()=>{const lines=tests.map((r,i)=>[...r,document.querySelectorAll('select')[i].value,document.querySelectorAll('textarea')[i].value].join(' / '));const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['16B USB checks\n'+lines.join('\n')],{type:'text/plain;charset=utf-8'}));a.download='16B_USB_checks.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+</script></html>

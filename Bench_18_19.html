@@ -1,0 +1,50 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>18–19 | Bench log</title>
+<style>body{max-width:1020px;margin:36px auto;padding:14px;background:#eff5f8;color:#16374c;font:16px/1.5 system-ui}table{background:white;border-collapse:collapse;width:100%}td,th{padding:11px;border-bottom:1px solid #dfebef;text-align:left}th,button{background:#105965;color:white}input,select,button{font:inherit;padding:8px;border:1px solid #abc;border-radius:5px}button{cursor:pointer}b{color:#096956}</style>
+<b>FEATHER ESP32 V2 · TB6612FNG · BENCH ONLY</b><h1>18–19 / Dual motor and distance tests</h1>
+<p>Disconnect USB and motor power before wiring. Remove motor power for uploads. Secure unloaded motors in mirrored chassis positions. Keep shafts clear. Use 115200 baud. Wait 3 s after each stop, send A, then send the digit within 10 s. Send 0 to disable. Cut motor power immediately for a stall, heating or reset.</p>
+<h2>18 / Independent channels</h2>
+<p>A is left. B is right. Keep A and STBY wiring. Add PWMB → A5/4, BIN1 → MOSI/19, BIN2 → MISO/21 and B leads → BO1/BO2. Check the underside labels. Use a common ground. Confirm both wheels would propel the car forward before testing both channels. Reverse the leads of a backward motor only with all power off.</p>
+<div id="a"></div>
+<h2>19 / Distance interlock</h2>
+<p>Keep both channels. Restore the same VL53L0X wiring as in experiment 15. Share 3V with VCC and the common ground. Connect SDA to SDA/22 and SCL to SCL/20. Use a flat target. Start with USB only. Verify corrected distances before connecting motor power. Each active window lasts 6 s. Motors can restart automatically when the target moves away. Repeat in separate windows as needed.</p>
+<div id="b"></div>
+<p><button>Download observations</button> Save before closing. Record physical movement separately from serial messages.</p>
+<script>
+const tests=[
+['18.1','A → 1','Left only, 40% for 1 s'],
+['18.2','A → 2','Right only, 40% for 1 s'],
+['18.3','A → 3','Both forward, 1 s. No reset.'],
+['18.4','A → 4','Right turn command. Left runs, right idle.'],
+['18.5','A → 3 → 0','Manual stop before timer'],
+['19.1','USB only','OFF, OK. Verify corrected readings near 30 cm and 18 cm.'],
+['19.2','A → 1 at 18 cm','Start blocked. Both idle.'],
+['19.3','A → 1 at 30 cm','Move to 21 cm, then 18 cm. Both run at 21 and stop by 20 cm corrected.'],
+['19.4','Same window','Return to 21 cm. Stay stopped. At 22 cm or more resume, then OFF at timeout.'],
+['19.5','A → 1 → X at 30 cm','Simulated sample loss. STALE at sample age 350 ms. Both stop and stay OFF after recovery.'],
+['19.6','A → 1 → 0 at 30 cm','Manual stop. Both stay OFF.']];
+for(const [id,data] of [['a',tests.slice(0,5)],['b',tests.slice(5)]])document.getElementById(id).innerHTML='<table><tr><th>Test</th><th>Command</th><th>Expected</th><th>Result</th><th>Observed</th></tr>'+data.map(r=>'<tr>'+r.map(v=>'<td>'+v+'</td>').join('')+'<td><select><option>Pending</option><option>Pass</option><option>Fail</option></select></td><td><input placeholder="Notes"></td></tr>').join('')+'</table>';
+document.querySelector('button').onclick=()=>{const a=document.createElement('a');a.download='Bench_18_19.txt';a.href=URL.createObjectURL(new Blob([tests.map((r,i)=>[...r,document.querySelectorAll('select')[i].value,document.querySelectorAll('input')[i].value].join(' | ')).join('\n')],{type:'text/plain;charset=utf-8'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+['A ran for about 1 s. B stayed still.','B ran for about 1 s. A stayed still.','Both motors ran together normally at 40% PWM during the 1 s test.','Right-turn command ran A only for about 1 s. B remained idle.','Both motors stopped early on command 0.'].forEach((note,i)=>{
+document.querySelectorAll('select')[i].value='Pass';
+document.querySelectorAll('input')[i].value=note;
+});
+document.querySelectorAll('input')[5].value='16 OFF / OK samples, 21.89 to 29.99 cm. Operator confirmed near check at about 18 cm.';
+document.querySelectorAll('select')[5].value='Pass';
+document.querySelectorAll('select')[6].value='Pass';
+document.querySelectorAll('input')[6].value='Operator confirmed startup was blocked with the near target.';
+document.querySelectorAll('select')[7].value='Pass';
+document.querySelectorAll('input')[7].value='Approach: both ran at 30 and 21 cm, then stopped at 18 cm.';
+document.querySelectorAll('select')[8].value='Pass';
+document.querySelectorAll('input')[8].value='Retreat: stayed stopped at 21 cm, restarted at 25 cm. Timed shutdown confirmed.';
+document.querySelectorAll('select')[9].value='Pass';
+document.querySelectorAll('input')[9].value='Simulated sample loss stopped both motors. Both stayed off after readings resumed.';
+document.querySelectorAll('select')[10].value='Pass';
+document.querySelectorAll('input')[10].value='Command 0 stopped both motors before timeout. Both stayed off.';
+</script>
+
+
+
+
+
+
+

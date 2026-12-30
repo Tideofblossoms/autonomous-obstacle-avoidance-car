@@ -1,0 +1,6 @@
+Experiment 16A | PWM LED preview
+Send | Duty | Stop method | Observed LED | Stopped as planned? | Notes
+1 | 40% | Timer (2 s) | Dim | Yes | -
+2 | 60% | Timer (2 s) | Medium | Yes | -
+3 | 80% | Timer (2 s) | Bright | Yes | -
+3 | 80% | Button (early) | Bright | Yes | -

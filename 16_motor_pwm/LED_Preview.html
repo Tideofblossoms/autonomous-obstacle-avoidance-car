@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Experiment 16 | LED preview</title>
+<style>body{margin:6vh auto;width:94%;max-width:860px;font:16px/1.55 system-ui;color:#17364b}table{width:100%;border-collapse:collapse}td,th{padding:11px;text-align:left}th,button{background:#106960;color:white}td{border-bottom:1px solid #badbd3}select,input,button{font:inherit;padding:7px;border-radius:6px;border:1px solid #93b5ad}section{overflow:auto}button{margin:20px 0}</style>
+<strong>EXPERIMENT 16 / PART A</strong><h1>PWM brightness test</h1>
+<p>USB only. Keep the motor disconnected. Send one command at a time at 115200 baud. Wait at least half a second after STOP. In the last trial, press the button while the LED is lit.</p>
+<section><table><thead><tr><th>Send</th><th>Duty</th><th>Stop method</th><th>Observed LED</th><th>Stopped as planned?</th><th>Notes</th></tr></thead><tbody></tbody></table></section>
+<button>Save as text</button> <span></span>
+<script>
+const b=document.querySelector('tbody'),key='exp16-preview-v1';
+for(let [n,d,m] of [[1,40,'Timer (2 s)'],[2,60,'Timer (2 s)'],[3,80,'Timer (2 s)'],[3,80,'Button (early)']]){
+let row=b.insertRow();
+for(let v of [n,d+'%',m])row.insertCell().textContent=v;
+for(let a of [['Dim','Medium','Bright','No visible difference','Off','Other'],['Yes','No','Unsure'],null]){
+let x=document.createElement(a?'select':'input');if(a){x.add(new Option('Select',''));a.forEach(s=>x.add(new Option(s,s)))}x.setAttribute('aria-label','Trial '+row.rowIndex+' '+document.querySelectorAll('th')[row.cells.length].textContent);row.insertCell().append(x)}}
+let f=[...document.querySelectorAll('select,input')],values=()=>f.map(x=>x.value);
+try{let data=JSON.parse(localStorage.getItem(key)||'[]');f.forEach((x,i)=>x.value=data[i]||'')}catch{}
+document.oninput=()=>{try{localStorage.setItem(key,JSON.stringify(values()));document.querySelector('span').textContent='Draft saved'}catch{}};
+document.querySelector('button').onclick=()=>{let s=['Experiment 16A | PWM LED preview',...[...document.querySelector('table').rows].map(r=>[...r.cells].map(c=>c.firstChild?.value||c.textContent&& !c.firstElementChild&&c.textContent||'-').join(' | '))].join('\n');let a=document.createElement('a');a.download='Experiment_16A.txt';a.href=URL.createObjectURL(new Blob([s],{type:'text/plain'}));a.click()}
+</script></html>

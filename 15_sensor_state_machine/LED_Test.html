@@ -1,0 +1,32 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Experiment 15 | Sensor and LED</title>
+<style>
+body{max-width:1000px;width:94%;margin:4vh auto;color:#183347;background:#f6f9f8;font:15px/1.5 system-ui}h1{margin:4px 0;font-size:26px}strong{color:#106960}section{overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap}td,th{padding:7px;text-align:left}th,button{background:#106960;color:white}td{border-bottom:1px solid #ccdeda;background:white}tr.mark td{background:#def3ed}input,select,button{font:inherit;padding:6px;border:1px solid #91b8b5;border-radius:6px}input{width:94px}button{padding:9px 14px;margin:14px 0;cursor:pointer}#notes{width:95%;margin-top:12px}small{margin-left:10px}
+</style>
+<strong>EXPERIMENT 15 &nbsp; / &nbsp; LED BENCH TEST</strong>
+<h1>Does the car remember its previous state?</h1>
+<p>Move slowly in order without overshooting. Hold each position for 3 seconds. Record the corrected reading and state from the same serial line, then select the observed LED behavior. Note any changes or warnings. Press the button only where indicated.</p>
+<section><table><thead><tr><th>Step</th><th>Target</th><th>Action</th><th>Corrected (cm)</th><th>Serial state</th><th>LED</th><th>Notes</th></tr></thead><tbody></tbody></table></section>
+<input id="notes" placeholder="Setup, alignment, unexpected transitions or sensor warnings" aria-label="General notes">
+<p>Compare the two highlighted visits to 21 cm. For an enabled system, corrected readings ≤20 cm request STOP, readings ≥22 cm request FORWARD, and intermediate readings preserve the previous active state. Invalid readings request STOP. OFF = dark, FORWARD = steady, STOP = blinking.</p>
+<button>Save as text</button><small id="status"></small>
+<script>
+const steps=[[23,'Power up'],[23,'Press once'],[21,'Move closer'],[20,'Move closer'],[19,'Move closer'],[21,'Move away'],[22,'Move away'],[23,'Move away'],[19,'Move closer'],[19,'Press once']];
+const key='car15-v1',b=document.querySelector('tbody'),msg=document.querySelector('#status');
+steps.forEach(([d,a],i)=>{
+let r=b.insertRow(); if(d===21)r.className='mark';
+for(let t of [i+1,d+' cm',a])r.insertCell().textContent=t;
+for(let [label,list] of [['Reading',null],['State',['OFF','FORWARD','STOP','Changing']],['LED',['Dark','Steady','Blinking','Changing']],['Note',null]]){
+let x=document.createElement(list?'select':'input');x.setAttribute('aria-label','Step '+(i+1)+' '+label);
+if(list){x.add(new Option('Select',''));list.forEach(v=>x.add(new Option(v,v)))}
+else x.placeholder=label==='Reading'?'cm or N/A':'Optional';
+r.insertCell().append(x)
+}});
+let fields=[...document.querySelectorAll('input,select')],values=()=>fields.map(x=>x.value);
+try{let v=JSON.parse(localStorage.getItem(key)||'[]');fields.forEach((x,i)=>x.value=v[i]||'')}catch{}
+document.oninput=()=>{try{localStorage.setItem(key,JSON.stringify(values()));msg.textContent='Draft saved locally'}catch{msg.textContent='Export before closing'}};
+document.querySelector('button').onclick=()=>{
+let out=['Experiment 15 | Sensor and LED bench test','Step,Target_cm,Action,Corrected_cm,State,LED,Notes'];
+steps.forEach(([d,a],i)=>out.push([i+1,d,a,...values().slice(i*4,i*4+4)].map(v=>JSON.stringify(v)).join(',')));
+out.push('Notes: '+values().at(-1));let link=document.createElement('a');link.download='Experiment_15_LED_Test.txt';link.href=URL.createObjectURL(new Blob([out.join('\n')],{type:'text/plain'}));link.click();setTimeout(()=>URL.revokeObjectURL(link.href),5000)};
+</script></html>

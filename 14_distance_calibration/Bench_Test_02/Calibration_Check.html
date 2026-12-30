@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Experiment 14 | Calibration check</title>
+<style>
+*{box-sizing:border-box}body{max-width:1060px;margin:4vh auto;padding:0 20px 40px;background:#f6f9f8;color:#183347;font:15px/1.5 system-ui;font-variant-numeric:tabular-nums}header,footer{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}small,strong{color:#106960}small{font-weight:700;letter-spacing:1.5px}h1{font-size:clamp(23px,4vw,32px);margin:5px 0}p{margin:6px 0 16px}section{overflow:auto;border:1px solid #c8deda;border-radius:12px;background:white}table{width:100%;border-collapse:collapse;min-width:690px}th,td{padding:10px 8px;text-align:center}thead{background:#106960;color:white;font-size:14px}tbody th{font-size:18px}tr+tr{border-top:1px solid #daebe7}textarea,input,button{font:inherit;border-radius:7px;padding:9px;border:1px solid #96bab5}textarea{width:100%;min-width:185px;display:block;font:14px/1.4 monospace;resize:vertical}input{width:100%;margin:6px 0 16px}button{background:#106960;color:white;cursor:pointer;border:0;padding:11px 18px}button:disabled{opacity:.5;cursor:default}output{font-size:13px;display:block;text-align:left;color:#106960;margin-top:4px}output.warn{color:#a43818}aside{padding:12px;background:#e3f2ee;margin:12px 0;border-radius:8px}details{margin:14px 0}summary{cursor:pointer;color:#106960}pre{overflow:auto}#status{font-size:13px}tfoot{background:#eaf4f2;font-weight:bold}
+</style>
+<header><small>EXPERIMENT 14 &nbsp; / &nbsp; BENCH TEST 02</small><strong id="count"></strong></header>
+<h1>Distance calibration check</h1>
+<p>Align the sensor window with the tape reference. Keep the target upright and use the same surface throughout. After each move, wait for stable readings and copy 10 consecutive Serial Monitor lines.</p>
+<section><table><thead><tr><th>Target<br>cm</th><th style="width:33%">Paste serial lines or 10 raw values</th><th>Raw<br>mean</th><th>Corrected<br>mean</th><th>Raw<br>MAE</th><th>Corrected<br>MAE</th><th>Stop<br>≤ 20</th><th>Hold<br>20–22*</th><th>Go<br>≥ 22</th></tr></thead><tbody></tbody><tfoot></tfoot></table></section>
+<aside>All distances are in cm. MAE is the mean absolute error of individual readings. Counts use corrected distances. *Hold means keep the previous state when the reading is strictly between 20 and 22 cm. These are predicted decisions for an enabled system.</aside>
+<details><summary>Review individual readings and calibration formula</summary>
+<p>Corrected = 0.931059 × Raw − 0.265535. Manual entries use the sketch formula rounded to two decimals. Serial entries use the displayed pair.</p><pre id="review"></pre></details>
+<label>Notes<input id="notes" placeholder="Target surface, lighting, alignment or unusual readings"></label>
+<footer><span id="status"></span><button id="save" disabled>Save results as text</button></footer>
+<script>
+const $=s=>document.querySelector(s), key='exp14-bench02-record-v1', refs=[19,21,23];
+function parse(text){
+ text=text.trim();
+ if(!text)return [];
+ const serial=/raw\s*:/i.test(text);
+ const items=serial?text.split(/\r?\n/).filter(x=>x.trim()):text.split(/[\s,，;；、]+/).filter(Boolean);
+ return items.map((line,i)=>{
+ let m=serial?line.match(/^(?:.*?->\s*)?Raw:\s*(\d+(?:\.\d+)?)\s*cm\s*\|\s*Corrected:\s*(\d+(?:\.\d+)?)\s*cm\s*$/i):line.match(/^(\d+(?:\.\d+)?)$/);
+ if(!m)throw Error('Check entry '+(i+1)+' or sensor warning.');
+ let r=Number(m[1]),c=+(r*.931059-.265535).toFixed(2);
+ if(r<10.9||r>54||Math.abs(r*10-Math.round(r*10))>1e-6)throw Error('Check raw value '+(i+1)+' (10.9–54.0 cm, 1 decimal).');
+ if(serial&&Math.abs(c-Number(m[2]))>.011)throw Error('Check pair '+(i+1)+'.');
+ return [r,serial?Number(m[2]):c];
+ });
+}
+function stats(d,a){
+ const avg=f=>(Math.round(a.reduce((s,p)=>s+Math.round(100*f(...p)),0)/a.length)/100).toFixed(2);
+ return [avg(r=>r),avg((r,c)=>c),avg(r=>Math.abs(r-d)),avg((r,c)=>Math.abs(c-d)),a.filter(p=>p[1]<=20).length,a.filter(p=>p[1]>20&&p[1]<22).length,a.filter(p=>p[1]>=22).length];
+}
+const initial={"19":"Raw: 20.7 cm | Corrected: 19.01 cm\nRaw: 20.8 cm | Corrected: 19.10 cm\nRaw: 21.0 cm | Corrected: 19.29 cm\nRaw: 20.8 cm | Corrected: 19.10 cm\nRaw: 20.8 cm | Corrected: 19.10 cm\nRaw: 20.8 cm | Corrected: 19.10 cm\nRaw: 20.9 cm | Corrected: 19.19 cm\nRaw: 20.8 cm | Corrected: 19.10 cm\nRaw: 21.1 cm | Corrected: 19.38 cm\nRaw: 20.7 cm | Corrected: 19.01 cm","21":"Raw: 23.5 cm | Corrected: 21.61 cm\nRaw: 23.7 cm | Corrected: 21.80 cm\nRaw: 23.7 cm | Corrected: 21.80 cm\nRaw: 23.3 cm | Corrected: 21.43 cm\nRaw: 23.1 cm | Corrected: 21.24 cm\nRaw: 23.2 cm | Corrected: 21.34 cm\nRaw: 23.8 cm | Corrected: 21.89 cm\nRaw: 23.3 cm | Corrected: 21.43 cm\nRaw: 23.4 cm | Corrected: 21.52 cm\nRaw: 23.3 cm | Corrected: 21.43 cm","23":"Raw: 26.2 cm | Corrected: 24.13 cm\nRaw: 26.4 cm | Corrected: 24.31 cm\nRaw: 26.1 cm | Corrected: 24.04 cm\nRaw: 25.7 cm | Corrected: 23.66 cm\nRaw: 25.3 cm | Corrected: 23.29 cm\nRaw: 25.3 cm | Corrected: 23.29 cm\nRaw: 25.7 cm | Corrected: 23.66 cm\nRaw: 25.9 cm | Corrected: 23.85 cm\nRaw: 26.0 cm | Corrected: 23.94 cm\nRaw: 25.9 cm | Corrected: 23.85 cm","notes":"Targets assigned in planned screenshot order (19, 21, 23 cm). Last 10 consecutive lines per screenshot. Stationary test only."};let draft={...initial},report='';
+try{const saved=JSON.parse(localStorage.getItem(key)||'{}');if(Object.values(saved).some(x=>x.trim()))draft=saved}catch{}
+$('#notes').value=draft.notes||'';
+let rows=refs.map(d=>{
+ let tr=$('tbody').insertRow();
+ tr.innerHTML='<th scope="row">'+d+'</th><td><textarea rows="3" aria-label="'+d+' cm readings" placeholder="Paste here"></textarea><output></output></td>'+'<td></td>'.repeat(7);
+ tr.querySelector('textarea').value=draft[d]||'';
+ return tr;
+});
+function update(){
+ let done=0,lines=['Target,Trial,Raw_cm,Corrected_cm'],summary=['Target,Raw_mean,Corrected_mean,Raw_MAE,Corrected_MAE,Stop,Hold,Go'];
+ rows.forEach((tr,i)=>{
+ const d=refs[i],o=tr.querySelector('output'),v=draft[d]=tr.querySelector('textarea').value;
+ let vals=Array(7).fill('—');
+ o.className='';
+ try{
+ const a=parse(v);
+ o.textContent=a.length+' / 10'+(a.length>10?' · Keep exactly 10':'');
+ if(a.length>10)o.className='warn';
+ if(a.length===10){done++;vals=stats(d,a);summary.push([d,...vals].join(','))}
+ a.forEach(([r,c],j)=>lines.push([d,j+1,r.toFixed(1),c.toFixed(2)].join(',')));
+ }catch(e){o.className='warn';o.textContent=e.message}
+ vals.forEach((v,j)=>tr.cells[j+2].textContent=v);
+ });
+ $('#count').textContent=done+' / 3 sets complete';
+ $('#review').textContent=lines.join('\n');
+ $('#save').disabled=done!==3;
+ draft.notes=$('#notes').value;
+ report=['Experiment 14 | Calibration check | Bench test 02','Distances in cm. Corrected thresholds: stop <=20, hold (20,22), go >=22.','',...summary,'',...lines,'','Notes: '+draft.notes,'','Original entries',...refs.map(d=>d+' cm\n'+draft[d])].join('\n');
+ try{localStorage.setItem(key,JSON.stringify(draft));$('#status').textContent='Draft saved in this browser. Export when complete.'}catch{$('#status').textContent='Draft storage unavailable. Keep this tab open until export.'}
+}
+document.addEventListener('input',update);
+$('#save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([report],{type:'text/plain;charset=utf-8'}));a.download='Experiment_14_Calibration_Check.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+update();
+</script></html>

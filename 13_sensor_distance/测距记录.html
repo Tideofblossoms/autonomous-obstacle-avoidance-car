@@ -1,0 +1,13 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>13 · 测距记录</title>
+<style>body{margin:6vh auto;width:94%;max-width:820px;font:16px/1.7 system-ui;color:#15314a}input{width:75px;padding:9px;border:1px solid #9ac3c5;border-radius:6px;font-size:16px}button,th{color:white;background:#106960;padding:10px;border:none}td{text-align:center;padding:8px;background:#edf6f5}table{width:100%}button{margin-top:20px;border-radius:6px}</style>
+<h2>实验 13　前向测距</h2>单位均为 cm。尺子从传感器正面量起。每次调整距离后等待读数稳定，再连续记录三次。若出现异常，请在备注里记录。<div style="overflow:auto"><table><thead><tr><th>尺量</th><th>读数 1</th><th>读数 2</th><th>读数 3</th><th>平均值</th><th>平均值与尺量的绝对差</th></tr></thead><tbody></tbody></table></div>
+<p>备注 <input style="width:80%" placeholder="目标材质、光线、异常提示等"></p><button>保存记录为文本</button>
+<script>
+let b=document.querySelector('tbody'),rows=[];
+for(let d of [10,20,22,30,50]){
+let r=b.insertRow();r.insertCell().textContent=d;
+for(let i=1;i<=3;i++)r.insertCell().innerHTML='<input type=number min=0 step=any aria-label="'+d+' cm 第'+i+'次">';
+let a=r.insertCell(),e=r.insertCell();
+r.oninput=()=>{let v=Array.from(r.querySelectorAll('input'),x=>x.valueAsNumber),m=v.reduce((x,y)=>x+y)/3,ok=v.every(x=>x>0);a.textContent=ok?m.toFixed(2):'—';e.textContent=ok?Math.abs(m-d).toFixed(2):'—'};r.oninput()}
+document.querySelector('button').onclick=()=>{let t='实验13 (cm) 尺量 / 三次读数 / 平均 / 绝对差\n'+Array.from(b.rows,r=>Array.from(r.cells,c=>c.firstElementChild?.value||c.textContent||'未填').join(' ')).join('\n')+'\n备注 '+document.querySelector('p input').value;let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/plain;charset=utf-8'}));a.download='实验13测距记录.txt';a.click()}
+</script>
