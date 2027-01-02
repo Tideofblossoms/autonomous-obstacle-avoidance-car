@@ -8,7 +8,7 @@ Can a two-wheel robot stop, turn right and resume travel twice in one tabletop r
 
 I used a Feather ESP32 V2, a VL53L0X distance sensor, a TB6612FNG dual motor driver and two geared motors. USB powered the controller, and four AA batteries supplied the motors. I tested the car on a desk mat with obstacles ahead and to the right.
 
-The controller (`20_turn_v3.ino`) commands a stop when the corrected reading reaches 20 cm or less. After a 300 ms pause, it drives one wheel at 40% PWM duty for a planned 2.4 s. It stops again and checks the new direction. A fresh, valid reading of at least 22 cm allows forward travel. Invalid readings can interrupt the maneuver.
+The controller ([`20_turn_v3.ino`](20_turn_v3.ino)) commands a stop when the corrected reading reaches 20 cm or less. After a 300 ms pause, it drives one wheel at 40% PWM duty for a planned 2.4 s. It stops again and checks the new direction. A fresh, valid reading of at least 22 cm allows forward travel. Invalid readings can interrupt the maneuver.
 
 ## Calibration
 

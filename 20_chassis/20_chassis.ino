@@ -9,7 +9,7 @@
 
 constexpr int STBY=33, PA=27, A_IN1=25, A_IN2=26, PB=4, B_IN1=19, B_IN2=21, START_SWITCH_PIN=14;
 constexpr int DUTY=102; // 40% of 255
-constexpr unsigned long TURN_MS=400, PULSE_MS=1000, MAX_RUN_MS=15000;
+constexpr unsigned long TURN_MS=1300, PULSE_MS=1000, MAX_RUN_MS=15000;
 constexpr unsigned long SETTLE_MS=300, REST_MS=3000, ARM_MS=10000;
 constexpr float STOP_CM=20, GO_CM=22;
 enum Phase {IDLE, WAIT_START, PULSE, STRAIGHT, PAUSE_BEFORE_TURN, TURNING, RECHECK};

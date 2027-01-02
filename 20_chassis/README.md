@@ -1,5 +1,7 @@
 # Experiment 20 - Fixed right turn
 
+This early sketch uses 1300 ms. For the recorded tabletop trials, use [V3](../20_turn_v3/20_turn_v3.ino) with the [current instructions](../README.md).
+
 Upload 20_chassis.ino to Adafruit Feather ESP32 V2 with motor power disconnected. Keep the Lab 19 wiring. Connect the normally open pushbutton from GPIO14 to GND with all power off. Power up with the button released. Do not feed the AA pack into the Feather. Verify the motor supply, secure wiring, common ground and a reachable power cutoff before powered trials.
 
 At 115200 baud wait at least 3 seconds after reset or stop. Aim at a flat target about 30 cm away. Check that the corrected range is OK. Send A and then one command within 10 seconds.
@@ -7,7 +9,7 @@ At 115200 baud wait at least 3 seconds after reset or stop. Aim at a flat target
 | Command | Action |
 | --- | --- |
 | 1 / 2 / 3 | Left only / right only / both for up to 1 second |
-| 4 | Left wheel only for TURN_MS (initially 400 ms) |
+| 4 | Left wheel only for TURN_MS (1300 ms) |
 | G | Automatic trial with 1 second start delay and 15 second overall limit |
 | 0 | Stop or cancel without arming |
 | ? | Report state |
