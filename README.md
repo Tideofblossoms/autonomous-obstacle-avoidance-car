@@ -1,59 +1,64 @@
-# ESP32 自主避障小车 | Autonomous Obstacle-Avoidance Car
+# ESP32 Autonomous Obstacle-Avoidance Car
 
-这辆双轮小车用 VL53L0X 测量前方距离，通过 TB6612FNG 控制左右轮。A 组采用固定右转策略，用作后续避障策略的对照。
+Can a two-wheel robot avoid successive obstacles by always turning right? **In all three recorded tabletop trials, the car completed two consecutive avoidance cycles.** Each time, it approached an obstacle, stopped, turned right and resumed forward motion.
 
-**A 组已完成桌面实车验证。** 三次录像中，小车每次都连续完成了两次「前进 → 停车 → 右转 → 再次前进」。三次均由电脑 USB 给主控供电，四节 AA 电池给马达供电。
+[Group A firmware (V3)](20_turn_v3/20_turn_v3.ino) · [Experiment report and exhibit script](20_turn_v3/Group_A_Report.md) · [Experiment log](实验日志.md)
 
-[最新版程序 V3](20_turn_v3/20_turn_v3.ino) · [英文实验报告与展出讲稿](20_turn_v3/Group_A_Report.md) · [实验日志](实验日志.md)
+## Group A trials
 
-## 实车录像
+The car uses a forward-facing VL53L0X distance sensor and a TB6612FNG dual motor driver. A computer supplied USB power to the Feather ESP32 V2, and four AA batteries powered the motors. The fixed right turn provides a baseline for testing other strategies.
 
-点击录像查看原始 MP4。表中时间是视频中的大致位置。
+Each video link opens the original MP4. Times are approximate offsets from the start of the recording.
 
-| 录像 | 第一次右转 | 第二次右转 | 完整循环 |
+| Recording | First right turn | Second right turn | Complete cycles |
 | --- | --- | --- | --- |
 | [Trial 01](20_turn_v3/Video_Review/A20_Trial_01.mp4) | 3.3–5.8 s | 7.4–9.8 s | 2 |
 | [Trial 02](20_turn_v3/Video_Review/A20_Trial_02.mp4) | 3.8–6.2 s | 7.7–10.1 s | 2 |
 | [Trial 03](20_turn_v3/Video_Review/A20_Trial_03.mp4) | 3.2–5.6 s | 7.1–9.5 s | 2 |
 
-三段视频合计六次完整循环。第一次录像中，操作者挡住了第三次行进路线。另两段在桌边结束，无法确认第三次转向后是否恢复前进。统计只包含每段的前两次。
+The count includes six complete cycles. In Trial 01, the operator stepped into the car's path before the third turn. Trials 02 and 03 ended near the edge of the desk, before the footage could confirm that the car resumed driving after the third turn.
 
-右转角度目测接近 90°。转向靠定时控制，地面摩擦、电量和 USB 线牵拉都可能改变角度。精确停车距离、转角和独立供电表现仍待测量。
+The turns looked close to 90°. The controller sets the turn duration, so surface friction, battery charge and tension on the USB cable can affect the angle. Exact stopping distances, turn angles and performance on independent battery power remain unmeasured.
 
-## 从这里开始
+## Wiring
 
-- [实验 20 早期底盘程序](20_chassis/20_chassis.ino) · [转向计时诊断](20_turn_check/20_turn_check.ino) · [早期操作说明](20_chassis/README.md) · [实车检查表](20_chassis/Checklist.html)
-- [实验日志与程序索引](实验日志.md) · [测距校准数据](14_distance_calibration/Bench_Test_01/Readings.csv)
-- [双马达测试](18_dual_motor/18_dual_motor.ino) · [测距联动测试](19_sensor_motor/19_sensor_motor.ino) · [台架检查表](Bench_18_19.html)
-
-用 Arduino IDE 打开对应目录中的同名 .ino。选择 Adafruit Feather ESP32 V2，使用 Arduino-ESP32 3.3.12 和 Pololu VL53L0X 1.3.1，串口设为 115200。HTML 检查表下载后在本地浏览器打开。A 组三段录像已公开。早期日志中的部分照片、截图和视频仅保存在本地。
-
-## 实验 20 接线与测试
-
-| 模块 | Feather GPIO |
+| Component | Feather GPIO |
 | --- | --- |
-| 左轮 A · PWMA / AIN1 / AIN2 | 27 / 25 / 26 |
-| 右轮 B · PWMB / BIN1 / BIN2 | 4 / 19 / 21 |
+| Left motor A · PWMA / AIN1 / AIN2 | 27 / 25 / 26 |
+| Right motor B · PWMB / BIN1 / BIN2 | 4 / 19 / 21 |
 | STBY | 33 |
 | VL53L0X · SDA / SCL | 22 / 20 |
-| 启停按钮 | 14 与 GND，内部上拉 |
+| Start/stop button | 14 to GND, internal pull-up |
 
-上传时断开马达电池。驱动板 VCC 接 3V，VM 接独立马达电源，所有地线共地。首次带电测试先架空两轮。断电后再调整接线。
+Disconnect all power before changing the wiring. Connect the driver's VCC to the Feather's 3V pin and VM to the separate motor supply. Connect all grounds together. Keep the motor battery disconnected during upload. Raise both wheels for the first powered test.
 
-## 运行 V3
+## Run V3
 
-1. 打开 [20_turn_v3.ino](20_turn_v3/20_turn_v3.ino)。在平坦、远离边缘的场地布置障碍物，留足右转空间。前向传感器无法检查侧方净空。
-2. 复位或停车后等至少 3 秒。确认串口显示 `OK`，校正距离至少 22 cm。按一下按钮，或先发 `A` 再在 10 秒内发 `G`。小车等待约 1 秒后前进。
-3. 运行中按按钮或发 `0` 停车，发 `?` 查看状态。单次自动运行上限为 15 秒。
+1. Open [20_turn_v3.ino](20_turn_v3/20_turn_v3.ino) in the Arduino IDE. Select **Adafruit Feather ESP32 V2**. The tested setup uses Arduino-ESP32 3.3.12 and the Pololu VL53L0X library 1.3.1. Upload the sketch and open the Serial Monitor at 115200 baud.
+2. Set up a flat course away from edges. Leave room on the right for the car to turn. The front sensor cannot check side clearance.
+3. Wait at least 3 seconds after a reset or stop. Check that the monitor shows `OK` and a corrected distance of at least 22 cm. Press the button once, or send `A` followed by `G` within 10 seconds. The car waits about 1 second before moving.
+4. Press the button again or send `0` to stop. Send `?` to check the current state. Each automatic run has a 15-second limit.
 
-| 阶段 | 程序行为 |
+## Control sequence
+
+| Phase | Controller action |
 | --- | --- |
-| 前进 | 校正距离 ≤ 20 cm 时发出停车指令 |
-| 右转 | 静止至少 300 ms，取得新读数后只驱动左轮，PWM 占空比 40%，目标时长 2400 ms |
-| 复测 | 停车至少 300 ms 后取新读数，校正距离 ≥ 22 cm 才继续前进，否则结束本轮 |
+| Approach | Stop when the corrected distance reaches 20 cm or less. |
+| Turn right | Wait at least 300 ms for a fresh reading, then drive only the left wheel at 40% PWM duty for up to 2400 ms. |
+| Recheck | Stop for at least 300 ms and take a fresh reading. Resume at 22 cm or more. Otherwise, end the run. |
 
-若转弯提前结束，先看串口 `TURN` 行中的 `target`、`elapsed` 和 `end`。程序只接受 109–540 mm 的原始读数，超出范围或至少 350 ms 没有有效更新会停车。调试时曾出现 8190 mm 的无效读数，导致计划 1300 ms 的转向只执行了 500 ms。
+### If a turn ends early
 
-## 下一步
+Check `target`, `elapsed` and `end` in the serial log's `TURN` line. The controller stops if a raw reading falls outside 109–540 mm or if 350 ms pass without a valid update. During calibration, an invalid reading of 8190 mm ended a planned 1300 ms turn after just 500 ms.
 
-B 组计划比较左右净空后选择方向。更换供电和面包板后，先用相同硬件复测 A 组，再在互为镜像的路线中比较两组的完成率、碰撞次数和用时。
+## Earlier experiments and data
+
+- [Early chassis sketch](20_chassis/20_chassis.ino) · [Turn timing diagnostics](20_turn_check/20_turn_check.ino) · [Early test instructions](20_chassis/README.md) · [Chassis checklist](20_chassis/Checklist.html)
+- [Experiment log and sketch index](实验日志.md) · [Distance calibration data](14_distance_calibration/Bench_Test_01/Readings.csv)
+- [Dual motor test](18_dual_motor/18_dual_motor.ino) · [Sensor and motor test](19_sensor_motor/19_sensor_motor.ino) · [Bench checklist](Bench_18_19.html)
+
+Download the HTML checklists and open them in a browser. All three Group A videos are public. Some photos, screenshots and videos referenced in earlier log entries are stored locally.
+
+## Next experiment
+
+Group B will compare the available space on the left and right before choosing a direction. After replacing the breadboard and power supply, I plan to rerun Group A on the updated hardware. I will then compare completion rates, collisions and elapsed times for both strategies on mirrored courses.
